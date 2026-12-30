@@ -35,9 +35,12 @@ jobs:
           fail-on-art10-trigger: "true"
           locale: en
       - name: Verify PASS outputs & zero PII
+        env:
+          OUT_TRIGGERED: ${{ steps.audit.outputs.art10-triggered }}
+          OUT_CATEGORIES: ${{ steps.audit.outputs.triggered-categories }}
         run: |
-          test "${{ steps.audit.outputs.art10-triggered }}" = "false"
-          test "${{ steps.audit.outputs.triggered-categories }}" = "0"
+          test "${OUT_TRIGGERED}" = "false"
+          test "${OUT_CATEGORIES}" = "0"
           test -f out-clean/eu-pay-transparency-report.json
           test -f out-clean/eu-pay-transparency-report.csv
           ! grep -qE "PASS-[0-9]{3}" out-clean/eu-pay-transparency-report.json out-clean/eu-pay-transparency-report.csv
@@ -56,11 +59,16 @@ jobs:
           fail-on-art10-trigger: "false"
           locale: en
       - name: Verify exact Art. 9/10 numbers, zero PII, and RED exit=1 gate
+        env:
+          OUT_TRIGGERED: ${{ steps.audit.outputs.art10-triggered }}
+          OUT_CATEGORIES: ${{ steps.audit.outputs.triggered-categories }}
+          OUT_GAP: ${{ steps.audit.outputs.mean-total-gap-pct }}
+          OUT_REMEDIATION: ${{ steps.audit.outputs.total-remediation-eur }}
         run: |
-          test "${{ steps.audit.outputs.art10-triggered }}" = "true"
-          test "${{ steps.audit.outputs.triggered-categories }}" = "2"
-          test "${{ steps.audit.outputs.mean-total-gap-pct }}" = "8.94"
-          test "${{ steps.audit.outputs.total-remediation-eur }}" = "46627.49"
+          test "${OUT_TRIGGERED}" = "true"
+          test "${OUT_CATEGORIES}" = "2"
+          test "${OUT_GAP}" = "8.94"
+          test "${OUT_REMEDIATION}" = "46627.49"
           ! grep -qE "EMP-[0-9]{3}" out-triggered/eu-pay-transparency-report.json out-triggered/eu-pay-transparency-report.csv out-triggered/eu-pay-transparency-summary.md
           set +e
           node src/cli.js --input examples/demo_en_48.csv --output-dir out-red
@@ -83,8 +91,11 @@ jobs:
           fail-on-art10-trigger: "false"
           locale: de
       - name: Verify German parity & zero Personalnummer leaks
+        env:
+          OUT_GAP: ${{ steps.audit_de.outputs.mean-total-gap-pct }}
+          OUT_CATEGORIES: ${{ steps.audit_de.outputs.triggered-categories }}
         run: |
-          test "${{ steps.audit_de.outputs.mean-total-gap-pct }}" = "8.94"
-          test "${{ steps.audit_de.outputs.triggered-categories }}" = "2"
+          test "${OUT_GAP}" = "8.94"
+          test "${OUT_CATEGORIES}" = "2"
           grep -q "Art.-10-Auslöser aktiv" out-de/eu-pay-transparency-summary.md
           ! grep -qE "MA-[0-9]{3}" out-de/eu-pay-transparency-report.json out-de/eu-pay-transparency-report.csv out-de/eu-pay-transparency-summary.md
