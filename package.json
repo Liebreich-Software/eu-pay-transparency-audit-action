@@ -1,0 +1,32 @@
+{
+  "name": "eu-pay-transparency-audit-action",
+  "version": "1.0.0",
+  "description": "Zero-egress EU Pay Transparency Directive (EU) 2023/970 Art. 9 & Art. 10 (>= 5% Joint Pay Assessment) GitHub Action & CLI — exact integer-cent arithmetic, CWE-1236 safe CSV, 0 PII exports.",
+  "main": "src/index.js",
+  "bin": {
+    "eu-pay-gap-audit": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test tests/pay_gap_action.test.mjs"
+  },
+  "keywords": [
+    "eu-pay-transparency",
+    "directive-2023-970",
+    "entgelttransparenz",
+    "gender-pay-gap",
+    "github-action",
+    "hr-compliance",
+    "zero-egress",
+    "gdpr"
+  ],
+  "author": "Liebreich Software <support@liebreichsoftware.com>",
+  "license": "Apache-2.0",
+  "homepage": "https://liebreichsoftware.com/tools/eu-pay-transparency-gap-audit/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Liebreich-Software/eu-pay-transparency-audit-action.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

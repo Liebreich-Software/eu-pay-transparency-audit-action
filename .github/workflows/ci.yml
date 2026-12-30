@@ -1,0 +1,90 @@
+name: CI — EU Pay Transparency 2023/970 Audit Action
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit & Security Tests (Node 20)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run RED -> GREEN test suite (0 dependencies)
+        run: npm test
+
+  e2e-clean-pass:
+    name: Action E2E — Clean Payroll (< 5.0% PASS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run local action on clean passing payroll
+        id: audit
+        uses: ./
+        with:
+          input-file: examples/clean_passing_24.csv
+          output-dir: out-clean
+          fail-on-art10-trigger: "true"
+          locale: en
+      - name: Verify PASS outputs & zero PII
+        run: |
+          test "${{ steps.audit.outputs.art10-triggered }}" = "false"
+          test "${{ steps.audit.outputs.triggered-categories }}" = "0"
+          test -f out-clean/eu-pay-transparency-report.json
+          test -f out-clean/eu-pay-transparency-report.csv
+          ! grep -qE "PASS-[0-9]{3}" out-clean/eu-pay-transparency-report.json out-clean/eu-pay-transparency-report.csv
+
+  e2e-triggered-red-gate:
+    name: Action E2E — Art. 10 >= 5% Trigger & RED Gate Proof
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run local action on 48-employee EN demo (report mode)
+        id: audit
+        uses: ./
+        with:
+          input-file: examples/demo_en_48.csv
+          output-dir: out-triggered
+          fail-on-art10-trigger: "false"
+          locale: en
+      - name: Verify exact Art. 9/10 numbers, zero PII, and RED exit=1 gate
+        run: |
+          test "${{ steps.audit.outputs.art10-triggered }}" = "true"
+          test "${{ steps.audit.outputs.triggered-categories }}" = "2"
+          test "${{ steps.audit.outputs.mean-total-gap-pct }}" = "8.94"
+          test "${{ steps.audit.outputs.total-remediation-eur }}" = "46627.49"
+          ! grep -qE "EMP-[0-9]{3}" out-triggered/eu-pay-transparency-report.json out-triggered/eu-pay-transparency-report.csv out-triggered/eu-pay-transparency-summary.md
+          set +e
+          node src/cli.js --input examples/demo_en_48.csv --output-dir out-red
+          rc=$?
+          set -e
+          echo "RED gate exit code: $rc"
+          test "$rc" -eq 1
+
+  e2e-de-betriebsrat:
+    name: Action E2E — German Mittelstand CSV (DE Betriebsrat Mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run local action on German semicolon/comma CSV
+        id: audit_de
+        uses: ./
+        with:
+          input-file: examples/demo_de_48.csv
+          output-dir: out-de
+          fail-on-art10-trigger: "false"
+          locale: de
+      - name: Verify German parity & zero Personalnummer leaks
+        run: |
+          test "${{ steps.audit_de.outputs.mean-total-gap-pct }}" = "8.94"
+          test "${{ steps.audit_de.outputs.triggered-categories }}" = "2"
+          grep -q "Art.-10-Auslöser aktiv" out-de/eu-pay-transparency-summary.md
+          ! grep -qE "MA-[0-9]{3}" out-de/eu-pay-transparency-report.json out-de/eu-pay-transparency-report.csv out-de/eu-pay-transparency-summary.md

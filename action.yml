@@ -1,0 +1,50 @@
+name: "EU Pay Transparency 2023/970 Audit"
+description: "Zero-egress Directive (EU) 2023/970 Art. 9 & Art. 10 (>= 5% pay gap) CI gate — exact integer-cent math, CWE-1236 safe CSV, 0 PII exports."
+author: "Liebreich Software"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  input-file:
+    description: "Path to payroll CSV/TSV/semicolon file (supports EN and DE headers/decimals; employee_id is discarded immediately in RAM)."
+    required: true
+  output-dir:
+    description: "Directory where PII-free JSON and CWE-1236-safe CSV reports are written."
+    required: false
+    default: "pay-transparency-audit"
+  fail-on-art10-trigger:
+    description: "Exit with code 1 when any job category breaches |total_pay_gap| >= 5.0% (Art. 10 Joint Pay Assessment trigger)."
+    required: false
+    default: "true"
+  min-cell-size:
+    description: "Minimum headcount per gender in a job category before flagging small-cell GDPR privacy review (default: 3)."
+    required: false
+    default: "3"
+  write-summary:
+    description: "Write a PII-free executive & works-council Markdown table to $GITHUB_STEP_SUMMARY."
+    required: false
+    default: "true"
+  locale:
+    description: "Summary report language: 'en' (English) or 'de' (German Betriebsrat / Vorstand)."
+    required: false
+    default: "en"
+outputs:
+  art10-triggered:
+    description: "'true' if at least one job category has |gap| >= 5.0%, else 'false'."
+  triggered-categories:
+    description: "Number of job categories breaching the 5.0% Art. 10 threshold."
+  total-categories:
+    description: "Total number of evaluated job categories."
+  mean-total-gap-pct:
+    description: "Overall FTE-normalized mean total remuneration gender pay gap (%)."
+  median-total-gap-pct:
+    description: "Overall FTE-normalized median total remuneration gender pay gap (%)."
+  total-remediation-eur:
+    description: "Estimated annual remediation budget (EUR) to bring all triggered categories down to 4.9%."
+  json-report-path:
+    description: "Path to the generated PII-free Art. 9 / Art. 10 JSON report."
+  csv-report-path:
+    description: "Path to the generated PII-free, CWE-1236-safe CSV report."
+runs:
+  using: "node20"
+  main: "src/index.js"
