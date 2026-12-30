@@ -1,5 +1,5 @@
 name: "EU Pay Transparency 2023/970 Audit"
-description: "Zero-egress Directive (EU) 2023/970 Art. 9 & Art. 10 (>= 5% pay gap) CI gate — exact integer-cent math, CWE-1236 safe CSV, 0 PII exports."
+description: "Zero-egress EU Pay Transparency 2023/970 Art. 9/10 (>=5% gap) CI gate with integer-cent math & zero PII."
 author: "Liebreich Software"
 branding:
   icon: "shield"
