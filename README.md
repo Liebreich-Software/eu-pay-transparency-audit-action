@@ -2,6 +2,7 @@
 
 [![CI — EU Pay Transparency 2023/970 Audit Action](https://github.com/Liebreich-Software/eu-pay-transparency-audit-action/actions/workflows/ci.yml/badge.svg)](https://github.com/Liebreich-Software/eu-pay-transparency-audit-action/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Install%20Action-238636.svg)](https://github.com/marketplace/actions/eu-pay-transparency-2023-970-audit)
 
 > **Directive (EU) 2023/970 (Transposition Deadline: 7 June 2026 · First Mandatory Reporting Wave: 2027)**
 > Automated **Art. 9(1)** gender pay gap metrics and **Art. 10 (`>= 5.0%` Joint Pay Assessment)** CI gate — **100% local zero-egress Node.js 20**, **zero runtime npm dependencies**, **exact integer-cent arithmetic**, **CWE-1236 safe CSV**, and **zero employee PII in exported reports**.
